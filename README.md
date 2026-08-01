@@ -1,8 +1,7 @@
 # interascii
 
-The oversized animated ASCII wordmark footer, rebuilt from
-[pols.dev/slop](https://pols.dev/slop) and made parametric. Feed it any word and
-it renders that word as a field of flickering, glowing ASCII glyphs at the
+The oversized animated ASCII wordmark footer, made parametric. Feed it any word
+and it renders that word as a field of flickering, glowing ASCII glyphs at the
 bottom of your page, pixel-for-pixel faithful to the original.
 
 ![wordmark](wordmark.gif)
@@ -85,9 +84,8 @@ grain.png     film-grain overlay texture (from the original)
 
 ## Credits
 
-The design, drawing loop and palette are by the original author of
-[pols.dev/slop](https://pols.dev/slop) (used with respect). This project is an
-independent, cleaned-up re-implementation of the footer as a reusable engine for
+Inspired by [pols.dev/slop](https://pols.dev/slop). This project is an
+independent, cleaned-up re-implementation of its footer as a reusable engine for
 any word.
 
 ## License

@@ -1,10 +1,10 @@
 /*
  * interascii — the wordmark engine
  * A faithful, dependency-free re-implementation of the oversized animated
- * ASCII wordmark footer on pols.dev/slop. Give it any word; it rasterizes the
- * word on a hidden grid, maps every lit pixel to an ASCII-glyph "dot", then
- * animates the dots with glow, chromatic aberration, a sweeping scan line and
- * mouse-follow brightness.
+ * ASCII wordmark footer — inspired by pols.dev/slop. Give it any word; it
+ * rasterizes the word on a hidden grid, maps every lit pixel to an ASCII-glyph
+ * "dot", then animates the dots with glow, chromatic aberration, a sweeping
+ * scan line and mouse-follow brightness.
  */
 
 const RAMP = " .·:-+=*ox%#@";

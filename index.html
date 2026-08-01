@@ -6,7 +6,7 @@
     <title>interascii · animated ASCII wordmark footers for any word</title>
     <meta
       name="description"
-      content="The oversized animated ASCII wordmark footer, rebuilt from pols.dev/slop and turned into an engine for any word. Live demos and install instructions."
+      content="The oversized animated ASCII wordmark footer, turned into an engine for any word. Live demos and install instructions."
     />
     <link rel="stylesheet" href="style.css" />
     <link
@@ -20,7 +20,7 @@
     <header class="nav">
       <a class="brand" href="#top">interascii<span class="dot">.</span></a>
       <nav class="navlinks">
-        <a href="#playground">try it</a>
+        <a href="#try">try it</a>
         <a href="#demos">demos</a>
         <a href="#how">how it works</a>
         <a href="#install">install</a>
@@ -30,38 +30,19 @@
 
     <main>
       <!-- HERO -->
-      <section class="hero">
-        <p class="kicker">the oversized animated ascii wordmark footer</p>
-        <h1 class="hero-title">Type a word.<br />It becomes a <em>wordmark.</em></h1>
-        <p class="hero-sub">
-          A faithful rebuild of the pols.dev/slop footer, turned into a tiny
-          engine. Give it any word and it renders as a field of flickering,
-          glowing ASCII glyphs — pointer glow, chromatic aberration, scan lines.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-solid" href="#playground">try it</a>
-          <a class="btn btn-ghost" href="#install">install</a>
-        </div>
+      <section class="hero" id="try">
+        <p class="kicker">interascii · the oversized animated ascii wordmark footer</p>
+        <h1 class="hero-title">make any word a <em>wordmark</em></h1>
         <div class="hero-wordmark" id="hero-wordmark"></div>
-        <button class="mini-btn" id="hero-scan" type="button">scan</button>
-      </section>
-
-      <!-- PLAYGROUND -->
-      <section class="section" id="playground">
-        <p class="index">01 · playground</p>
-        <h2>make it say your words</h2>
-        <p class="lead">
-          Type anything. The wordmark re-renders live and the URL keeps your
-          word, so you can share it — <code>?w=yourword</code>.
-        </p>
-        <div class="playground">
-          <div class="play-controls">
-            <label for="word">word</label>
-            <input id="word" type="text" spellcheck="false" autocomplete="off" maxlength="40" />
-            <button class="mini-btn" id="play-scan" type="button">scan</button>
-          </div>
-          <div class="play-wm" id="play-wm"></div>
+        <div class="hero-bar">
+          <label class="word-field" for="hero-word">
+            <span class="word-field-label">your word</span>
+            <input id="hero-word" type="text" spellcheck="false" autocomplete="off" maxlength="40" />
+          </label>
+          <button class="mini-btn" id="hero-scan" type="button">scan</button>
+          <a class="btn btn-solid" href="#install">install</a>
         </div>
+        <p class="hero-hint">hover to glow · scan to sweep · share with ?w=yourword</p>
       </section>
 
       <!-- DEMOS -->
@@ -223,10 +204,10 @@
       const DEMOS = [
         { word: "ideatr.dev", note: "your subdomain here" },
         { word: "hello world", note: "classic" },
-        { word: "pols.dev", note: "the original" },
+        { word: "your name", note: "make it yours" },
         { word: "open source", note: "MIT licensed" },
         { word: "your word", note: "any word works" },
-        { word: "type anything", note: "see the playground" },
+        { word: "type anything", note: "see the hero" },
       ];
 
       function buildDemos() {
@@ -267,38 +248,32 @@
       }
 
       const hero = document.getElementById("hero-wordmark");
-      mountWordmark(hero, "interascii");
+      const heroInput = document.getElementById("hero-word");
+      const initial =
+        new URLSearchParams(location.search).get("w")?.trim() || "interascii";
+      heroInput.value = initial;
+
+      let teardown = mountWordmark(hero, initial);
+      history.replaceState(null, "", "?w=" + encodeURIComponent(initial));
+
+      function applyHero() {
+        const word = heroInput.value.trim() || "interascii";
+        if (teardown) teardown();
+        teardown = mountWordmark(hero, word);
+        history.replaceState(null, "", "?w=" + encodeURIComponent(word));
+      }
+
+      let t;
+      heroInput.addEventListener("input", () => {
+        clearTimeout(t);
+        t = setTimeout(applyHero, 120);
+      });
+
       document.getElementById("hero-scan").addEventListener("click", () => {
         hero.dispatchEvent(new Event("interascii:scan"));
       });
 
       buildDemos();
-
-      const play = document.getElementById("play-wm");
-      const input = document.getElementById("word");
-      const initial =
-        new URLSearchParams(location.search).get("w")?.trim() || "interascii";
-      input.value = initial;
-
-      let teardown = mountWordmark(play, initial);
-      history.replaceState(null, "", "?w=" + encodeURIComponent(initial));
-
-      function apply() {
-        const word = input.value.trim() || "interascii";
-        if (teardown) teardown();
-        teardown = mountWordmark(play, word);
-        history.replaceState(null, "", "?w=" + encodeURIComponent(word));
-      }
-
-      let t;
-      input.addEventListener("input", () => {
-        clearTimeout(t);
-        t = setTimeout(apply, 120);
-      });
-
-      document.getElementById("play-scan").addEventListener("click", () => {
-        play.dispatchEvent(new Event("interascii:scan"));
-      });
 
       mountWordmark(document.getElementById("foot-wm"), "interascii");
 
