@@ -14,6 +14,34 @@ const MONO = '"SF Mono", Menlo, Monaco, "Cascadia Mono", monospace';
 const GLYPH_COLOR = "rgba(226, 235, 219, 0.44)";
 const GLYPH_COLOR_REDUCED = "rgba(226, 235, 219, 0.62)";
 
+function probeMetrics(ctx, sample) {
+  const probe = document.createElement("canvas");
+  probe.width = 256;
+  probe.height = 256;
+  const pc = probe.getContext("2d");
+  pc.clearRect(0, 0, 256, 256);
+  pc.fillStyle = "#fff";
+  pc.textAlign = "left";
+  pc.textBaseline = "alphabetic";
+  pc.font = `800 ${sample}px ${MONO}`;
+  pc.fillText("Agfy", 8, 192);
+  const d = pc.getImageData(0, 0, 256, 256).data;
+  let top = 256;
+  let bot = -1;
+  for (let y = 0; y < 256; y++) {
+    for (let x = 0; x < 256; x++) {
+      if (d[(y * 256 + x) * 4 + 3] > 76) {
+        if (y < top) top = y;
+        if (y > bot) bot = y;
+      }
+    }
+  }
+  return {
+    ascent: (192 - top) / sample,
+    descent: (bot - 192) / sample,
+  };
+}
+
 function mountWordmark(root, word, { reduced = false } = {}) {
   root.classList.add("interascii");
 
@@ -73,15 +101,39 @@ function mountWordmark(root, word, { reduced = false } = {}) {
     let size = rows;
     mc.font = `800 ${size}px ${MONO}`;
     let w = mc.measureText(word).width || 1;
-    size = Math.min(
-      Math.max(4, Math.floor((size * cols * 0.98) / w)),
-      Math.floor(rows / 0.74)
-    );
-    mc.font = `800 ${size}px ${MONO}`;
-    w = mc.measureText(word).width;
-    const x = Math.max(0, Math.floor((cols - w) / 2));
-    const baseline = Math.floor(rows / 2 + 0.34 * size);
-    mc.fillText(word, x, baseline);
+    const fitWidth = Math.max(4, Math.floor((size * cols * 0.98) / w));
+    const m = probeMetrics(mc, 64);
+    const fitHeight = Math.max(4, Math.floor((rows - 4) / (m.ascent + m.descent)));
+    size = Math.min(fitWidth, fitHeight);
+
+    let x = 0;
+    let baseline = 0;
+    const paint = () => {
+      mc.font = `800 ${size}px ${MONO}`;
+      w = mc.measureText(word).width;
+      x = Math.max(0, Math.floor((cols - w) / 2));
+      baseline = Math.floor((rows + (m.ascent - m.descent) * size) / 2);
+      mc.fillText(word, x, baseline);
+    };
+    paint();
+
+    for (let guard = 0; guard < 8; guard++) {
+      const d = mc.getImageData(0, 0, cols, rows).data;
+      let top = rows;
+      let bot = -1;
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          if (d[(row * cols + col) * 4 + 3] > 76) {
+            if (row < top) top = row;
+            if (row > bot) bot = row;
+          }
+        }
+      }
+      if (top >= 1 && bot <= rows - 2) break;
+      size = Math.max(4, size - 1);
+      mc.clearRect(0, 0, cols, rows);
+      paint();
+    }
 
     const data = mc.getImageData(0, 0, cols, rows).data;
     dots.length = 0;
