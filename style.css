@@ -1,0 +1,177 @@
+:root {
+  --bg: #121813;
+  --bg-deep: #0b0f0b;
+  --pad: clamp(14px, 2.3vw, 30px);
+  --radius: clamp(18px, 2.2vw, 32px);
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, "Cascadia Mono", "Roboto Mono", monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --glyph-rest: #e2ebdb66;
+  --glyph-hot: #eef4e4;
+}
+
+html {
+  background: var(--bg);
+  color: var(--glyph-hot);
+  color-scheme: dark;
+  scroll-snap-type: y proximity;
+}
+
+body {
+  min-height: 100svh;
+  margin: 0;
+  font-family: var(--mono);
+  background: radial-gradient(135% 115% at 50% 34%, transparent 52%, var(--bg-deep) 100%), var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizelegibility;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+}
+
+.srOnly {
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  position: absolute;
+  overflow: hidden;
+}
+
+/* ---------- the footer, recreated from pols.dev/slop ---------- */
+
+.ias-footer {
+  z-index: 2;
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 1px #eef4e40f, 0 -20px 44px -22px #0000008c;
+  background: var(--bg);
+  flex-direction: column;
+  display: flex;
+  scroll-snap-align: end;
+}
+
+.ias-footGrain {
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: 0.42;
+  background-image: url(grain.png);
+  background-size: 150px 150px;
+  position: absolute;
+  inset: 0;
+}
+
+.ias-footTop {
+  z-index: 1;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: clamp(30px, 6vh, 64px) clamp(24px, 5vw, 56px) 0;
+  display: flex;
+  position: relative;
+}
+
+.ias-footLink {
+  font-family: var(--mono);
+  letter-spacing: 0.01em;
+  color: #e2ebdb80;
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.16s;
+}
+
+.ias-footLink:hover {
+  color: var(--glyph-hot);
+}
+
+.ias-colophon {
+  font-family: var(--sans);
+  color: #e2ebdb61;
+  text-align: right;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ias-wordmark {
+  z-index: 1;
+  margin-top: clamp(20px, 4.5vh, 52px);
+  position: relative;
+  width: 100%;
+  height: clamp(88px, 15.5vh, 188px);
+  touch-action: none;
+  flex: none;
+}
+
+.interascii__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- the demo toolbar (not part of the footer) ---------- */
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 16px clamp(24px, 5vw, 56px);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #eef4e40f;
+}
+
+.toolbar label {
+  font-size: 12px;
+  color: #e2ebdb80;
+}
+
+.toolbar input {
+  font: inherit;
+  font-size: 13px;
+  color: var(--glyph-hot);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #eef4e433;
+  padding: 4px 2px;
+  outline: none;
+  letter-spacing: 0.02em;
+}
+
+.toolbar input:focus {
+  border-bottom-color: var(--glyph-hot);
+}
+
+.toolbar button {
+  font: inherit;
+  font-size: 12px;
+  color: #e2ebdb80;
+  background: transparent;
+  border: 1px solid #eef4e424;
+  border-radius: 999px;
+  padding: 5px 14px;
+  cursor: pointer;
+  transition: color 0.16s, border-color 0.16s;
+}
+
+.toolbar button:hover {
+  color: var(--glyph-hot);
+  border-color: #eef4e455;
+}
+
+.spacer {
+  height: 60svh;
+}

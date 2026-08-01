@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>interascii · make any word an animated ASCII footer</title>
+    <meta
+      name="description"
+      content="The interascii engine recreates the oversized animated ASCII wordmark footer. Give it any word."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="toolbar">
+      <label for="word">word</label>
+      <input id="word" type="text" spellcheck="false" autocomplete="off" maxlength="40" />
+      <button type="button" id="scan">scan</button>
+    </div>
+
+    <div class="spacer" aria-hidden="true"></div>
+
+    <footer class="ias-footer">
+      <div class="ias-footGrain" aria-hidden="true"></div>
+      <div class="ias-footTop">
+        <a class="ias-footLink" href="#top">interascii</a>
+        <p class="ias-colophon">type a word above. your browser is the canvas.</p>
+      </div>
+      <div class="ias-wordmark" id="wordmark"></div>
+    </footer>
+
+    <script src="wordmark.js"></script>
+    <script>
+      const root = document.getElementById("wordmark");
+      const input = document.getElementById("word");
+      const scanBtn = document.getElementById("scan");
+
+      const initial =
+        new URLSearchParams(location.search).get("w")?.trim() || "interascii";
+      input.value = initial;
+
+      let teardown = mountWordmark(root, initial);
+      history.replaceState(null, "", `?w=${encodeURIComponent(initial)}`);
+
+      function apply() {
+        const word = input.value.trim() || "interascii";
+        if (teardown) teardown();
+        teardown = mountWordmark(root, word);
+        history.replaceState(null, "", `?w=${encodeURIComponent(word)}`);
+      }
+
+      let t;
+      input.addEventListener("input", () => {
+        clearTimeout(t);
+        t = setTimeout(apply, 120);
+      });
+
+      scanBtn.addEventListener("click", () => {
+        window.dispatchEvent(new Event("interascii:scan"));
+      });
+    </script>
+  </body>
+</html>
