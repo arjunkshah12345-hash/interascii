@@ -3,49 +3,291 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>interascii · make any word an animated ASCII footer</title>
+    <title>interascii · animated ASCII wordmark footers for any word</title>
     <meta
       name="description"
-      content="The interascii engine recreates the oversized animated ASCII wordmark footer. Give it any word."
+      content="The oversized animated ASCII wordmark footer, rebuilt from pols.dev/slop and turned into an engine for any word. Live demos and install instructions."
     />
     <link rel="stylesheet" href="style.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121813'/%3E%3Ctext x='16' y='22.5' font-family='Menlo,monospace' font-size='17' font-weight='800' fill='%2378cdbe' text-anchor='middle'%3Ei%3C/text%3E%3C/svg%3E"
+    />
   </head>
-  <body>
-    <div class="toolbar">
-      <label for="word">word</label>
-      <input id="word" type="text" spellcheck="false" autocomplete="off" maxlength="40" />
-      <button type="button" id="scan">scan</button>
-    </div>
+  <body id="top">
+    <div class="grain" aria-hidden="true"></div>
 
-    <div class="spacer" aria-hidden="true"></div>
+    <header class="nav">
+      <a class="brand" href="#top">interascii<span class="dot">.</span></a>
+      <nav class="navlinks">
+        <a href="#playground">try it</a>
+        <a href="#demos">demos</a>
+        <a href="#how">how it works</a>
+        <a href="#install">install</a>
+        <a class="hide-sm" href="https://github.com/arjunkshah12345-hash/interascii">github</a>
+      </nav>
+    </header>
 
+    <main>
+      <!-- HERO -->
+      <section class="hero">
+        <p class="kicker">the oversized animated ascii wordmark footer</p>
+        <h1 class="hero-title">Type a word.<br />It becomes a <em>wordmark.</em></h1>
+        <p class="hero-sub">
+          A faithful rebuild of the pols.dev/slop footer, turned into a tiny
+          engine. Give it any word and it renders as a field of flickering,
+          glowing ASCII glyphs — pointer glow, chromatic aberration, scan lines.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-solid" href="#playground">try it</a>
+          <a class="btn btn-ghost" href="#install">install</a>
+        </div>
+        <div class="hero-wordmark" id="hero-wordmark"></div>
+        <button class="mini-btn" id="hero-scan" type="button">scan</button>
+      </section>
+
+      <!-- PLAYGROUND -->
+      <section class="section" id="playground">
+        <p class="index">01 · playground</p>
+        <h2>make it say your words</h2>
+        <p class="lead">
+          Type anything. The wordmark re-renders live and the URL keeps your
+          word, so you can share it — <code>?w=yourword</code>.
+        </p>
+        <div class="playground">
+          <div class="play-controls">
+            <label for="word">word</label>
+            <input id="word" type="text" spellcheck="false" autocomplete="off" maxlength="40" />
+            <button class="mini-btn" id="play-scan" type="button">scan</button>
+          </div>
+          <div class="play-wm" id="play-wm"></div>
+        </div>
+      </section>
+
+      <!-- DEMOS -->
+      <section class="section" id="demos">
+        <p class="index">02 · demos</p>
+        <h2>one footer, any word</h2>
+        <p class="lead">
+          Each card is the same engine — the full footer stack minus the page,
+          mounted on a different word. Hover to glow, click scan to sweep it.
+        </p>
+        <div class="demos" id="demos-grid"></div>
+      </section>
+
+      <!-- HOW -->
+      <section class="section" id="how">
+        <p class="index">03 · how it works</p>
+        <h2>rasterize. map. animate.</h2>
+        <p class="lead">
+          The whole thing is one dependency-free canvas pass — roughly 60 lines
+          of drawing logic.
+        </p>
+        <div class="steps">
+          <div class="step">
+            <div class="n">01</div>
+            <h3>Rasterize the word</h3>
+            <p>
+              The word is drawn in bold monospace onto a hidden grid, auto-fitted
+              so it fills the width of your footer band.
+            </p>
+          </div>
+          <div class="step">
+            <div class="n">02</div>
+            <h3>Map pixels to glyphs</h3>
+            <p>
+              Every lit pixel becomes an ASCII "dot", mapped through a density
+              ramp — thin strokes get light glyphs, thick strokes get heavy ones.
+            </p>
+          </div>
+          <div class="step">
+            <div class="n">03</div>
+            <h3>Resting state</h3>
+            <p>
+              A dim, static layer of the glyph field is pre-rendered offscreen
+              and blitted each frame.
+            </p>
+          </div>
+          <div class="step">
+            <div class="n">04</div>
+            <h3>Animate on top</h3>
+            <p>
+              Each frame re-draws the dots with per-dot jitter, slow character
+              cycling, cursor glow, a scan-line sweep, chromatic aberration and
+              rare random sparks.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- INSTALL -->
+      <section class="section" id="install">
+        <p class="index">04 · install</p>
+        <h2>put it on your page</h2>
+        <p class="lead">
+          No build step, no dependencies. Load the engine, call one function,
+          drop in the footer markup.
+        </p>
+
+        <div class="install-stack">
+          <div class="copy-wrap">
+            <button class="copy-btn" type="button">copy</button>
+            <pre class="codeblock"><span class="dim">&lt;!-- load the engine --&gt;</span>
+<span class="dim">&lt;</span>script<span class="dim"> src=</span><span class="src">"https://interascii.ideatr.dev/wordmark.js"</span><span class="dim">&gt;&lt;/</span>script<span class="dim">&gt;</span>
+<span class="dim">&lt;</span>script<span class="dim">&gt;</span>
+  <span class="comment">// any element with a size; the canvas is injected inside it</span>
+  <span class="dim">const</span> root <span class="dim">=</span> document.getElementById(<span class="src">"wordmark"</span>);
+  <span class="path">mountWordmark</span>(root, <span class="src">"yourword"</span>);
+<span class="dim">&lt;/</span>script<span class="dim">&gt;</span></pre>
+          </div>
+
+          <p class="api-note">
+            <code>mountWordmark(root, word, options)</code> returns a teardown
+            function. Set <code>options.reduced: true</code> to force the static
+            state; <code>prefers-reduced-motion</code> is honored automatically.
+            Dispatch <code>interascii:scan</code> on <code>window</code> to sweep
+            every wordmark, or on a single root to sweep just that one.
+          </p>
+
+          <div class="copy-wrap">
+            <button class="copy-btn" type="button">copy</button>
+            <pre class="codeblock"><span class="dim">&lt;!-- the footer stack, styled by style.css --&gt;</span>
+<span class="dim">&lt;</span>footer<span class="dim"> class=</span><span class="src">"ias-footer"</span><span class="dim">&gt;</span>
+  <span class="dim">&lt;</span>div<span class="dim"> class=</span><span class="src">"ias-footGrain"</span><span class="dim"> aria-hidden="true"&gt;&lt;/</span>div<span class="dim">&gt;</span>
+  <span class="dim">&lt;</span>div<span class="dim"> class=</span><span class="src">"ias-footTop"</span><span class="dim">&gt;</span>
+    <span class="dim">&lt;</span>a<span class="dim"> class=</span><span class="src">"ias-footLink"</span><span class="dim"> href=</span><span class="src">"#top"</span><span class="dim">&gt;</span>yourword<span class="dim">&lt;/</span>a<span class="dim">&gt;</span>
+    <span class="dim">&lt;</span>p<span class="dim"> class=</span><span class="src">"ias-colophon"</span><span class="dim">&gt;</span>a line of your choosing.<span class="dim">&lt;/</span>p<span class="dim">&gt;</span>
+  <span class="dim">&lt;/</span>div<span class="dim">&gt;</span>
+  <span class="dim">&lt;</span>div<span class="dim"> class=</span><span class="src">"ias-wordmark"</span><span class="dim"> id=</span><span class="src">"wordmark"</span><span class="dim">&gt;&lt;/</span>div<span class="dim">&gt;</span>
+<span class="dim">&lt;/</span>footer<span class="dim">&gt;</span></pre>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>property</th>
+              <th>type</th>
+              <th>default</th>
+              <th>meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>root</code></td>
+              <td>HTMLElement</td>
+              <td>—</td>
+              <td>container the canvas is injected into; must have a size</td>
+            </tr>
+            <tr>
+              <td><code>word</code></td>
+              <td>string</td>
+              <td>—</td>
+              <td>text rendered as the wordmark</td>
+            </tr>
+            <tr>
+              <td><code>options.reduced</code></td>
+              <td>boolean</td>
+              <td><span class="mono-hint">false</span></td>
+              <td>force the static, reduced-motion state</td>
+            </tr>
+            <tr>
+              <td><code>return</code></td>
+              <td>function</td>
+              <td>—</td>
+              <td>teardown — unmounts the canvas and cancels the loop</td>
+            </tr>
+            <tr>
+              <td><code>interascii:scan</code></td>
+              <td>event</td>
+              <td>—</td>
+              <td>dispatch on <span class="mono-hint">window</span> or a root to sweep the scan line</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- THE FOOTER -->
     <footer class="ias-footer">
       <div class="ias-footGrain" aria-hidden="true"></div>
       <div class="ias-footTop">
         <a class="ias-footLink" href="#top">interascii</a>
         <p class="ias-colophon">type a word above. your browser is the canvas.</p>
       </div>
-      <div class="ias-wordmark" id="wordmark"></div>
+      <div class="ias-wordmark" id="foot-wm"></div>
     </footer>
 
     <script src="wordmark.js"></script>
     <script>
-      const root = document.getElementById("wordmark");
-      const input = document.getElementById("word");
-      const scanBtn = document.getElementById("scan");
+      const DEMOS = [
+        { word: "ideatr.dev", note: "your subdomain here" },
+        { word: "hello world", note: "classic" },
+        { word: "pols.dev", note: "the original" },
+        { word: "open source", note: "MIT licensed" },
+        { word: "your word", note: "any word works" },
+        { word: "type anything", note: "see the playground" },
+      ];
 
+      function buildDemos() {
+        const grid = document.getElementById("demos-grid");
+        for (const d of DEMOS) {
+          const card = document.createElement("div");
+          card.className = "demo-card";
+
+          const grain = document.createElement("div");
+          grain.className = "card-grain";
+          grain.setAttribute("aria-hidden", "true");
+          card.appendChild(grain);
+
+          const top = document.createElement("div");
+          top.className = "demo-top";
+          top.innerHTML =
+            '<span class="demo-link">' + d.word + "</span>" +
+            '<p class="demo-colophon">' + d.note + "</p>";
+          card.appendChild(top);
+
+          const wm = document.createElement("div");
+          wm.className = "demo-wm";
+          wm.setAttribute("data-word", d.word);
+          card.appendChild(wm);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mini-btn";
+          btn.textContent = "scan";
+          btn.addEventListener("click", () => {
+            wm.dispatchEvent(new Event("interascii:scan"));
+          });
+          card.appendChild(btn);
+
+          grid.appendChild(card);
+          mountWordmark(wm, d.word);
+        }
+      }
+
+      const hero = document.getElementById("hero-wordmark");
+      mountWordmark(hero, "interascii");
+      document.getElementById("hero-scan").addEventListener("click", () => {
+        hero.dispatchEvent(new Event("interascii:scan"));
+      });
+
+      buildDemos();
+
+      const play = document.getElementById("play-wm");
+      const input = document.getElementById("word");
       const initial =
         new URLSearchParams(location.search).get("w")?.trim() || "interascii";
       input.value = initial;
 
-      let teardown = mountWordmark(root, initial);
-      history.replaceState(null, "", `?w=${encodeURIComponent(initial)}`);
+      let teardown = mountWordmark(play, initial);
+      history.replaceState(null, "", "?w=" + encodeURIComponent(initial));
 
       function apply() {
         const word = input.value.trim() || "interascii";
         if (teardown) teardown();
-        teardown = mountWordmark(root, word);
-        history.replaceState(null, "", `?w=${encodeURIComponent(word)}`);
+        teardown = mountWordmark(play, word);
+        history.replaceState(null, "", "?w=" + encodeURIComponent(word));
       }
 
       let t;
@@ -54,8 +296,27 @@
         t = setTimeout(apply, 120);
       });
 
-      scanBtn.addEventListener("click", () => {
-        window.dispatchEvent(new Event("interascii:scan"));
+      document.getElementById("play-scan").addEventListener("click", () => {
+        play.dispatchEvent(new Event("interascii:scan"));
+      });
+
+      mountWordmark(document.getElementById("foot-wm"), "interascii");
+
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const code = btn.parentElement.querySelector("code, pre").innerText;
+          try {
+            await navigator.clipboard.writeText(code.trim());
+            btn.textContent = "copied";
+            btn.classList.add("copied");
+          } catch {
+            btn.textContent = "copy";
+          }
+          setTimeout(() => {
+            btn.textContent = "copy";
+            btn.classList.remove("copied");
+          }, 1400);
+        });
       });
     </script>
   </body>

@@ -9,12 +9,11 @@ bottom of your page, pixel-for-pixel faithful to the original.
 
 ## Live demo
 
-```
-https://your-username.github.io/interascii/?w=interascii
-```
+https://interascii.ideatr.dev
 
 Open `index.html`, type any word in the top bar and it re-renders live. The
-`scan` button sweeps the brightness scan line across the word.
+`scan` button sweeps the brightness scan line across the word. The URL keeps
+your word, so you can share it — `?w=yourword`.
 
 ## How it works (the engine)
 

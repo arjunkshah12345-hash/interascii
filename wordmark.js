@@ -208,6 +208,7 @@ function mountWordmark(root, word, { reduced = false } = {}) {
   if (!reduceMotion) {
     root.addEventListener("pointermove", onMove);
     root.addEventListener("pointerleave", onLeave);
+    root.addEventListener("interascii:scan", onScan);
     window.addEventListener("interascii:scan", onScan);
     raf = requestAnimationFrame(frame);
   }
@@ -218,6 +219,7 @@ function mountWordmark(root, word, { reduced = false } = {}) {
     ro.disconnect();
     root.removeEventListener("pointermove", onMove);
     root.removeEventListener("pointerleave", onLeave);
+    root.removeEventListener("interascii:scan", onScan);
     window.removeEventListener("interascii:scan", onScan);
     root.removeChild(canvas);
     root.removeChild(sr);
